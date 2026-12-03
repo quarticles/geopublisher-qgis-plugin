@@ -13,6 +13,18 @@ All notable changes to GeoPublisher are listed here. The format follows
   GeoPublisher server". The sign-in error for a wrong address now reads *Nothing answered at this
   address. Use the address you open the platform with.*
 
+### Fixed
+
+- The plugin passes the plugins.qgis.org security scan, which blocked 1.6.1.
+
+### Security
+
+- XML (SLDs, SVG icons, QGIS styles, WMS capabilities) is read with the plugin's own safe reader:
+  entities that point outside the document and entity-expansion bombs are refused, as defusedxml
+  does. Styles, icons and the hashes stored in projects come out exactly as before.
+- Errors the plugin carries on after (tidying up at sign-in, start or quit, a style colour it
+  can't read) are written to the GeoPublisher log instead of being dropped silently.
+
 ## [1.6.1] - 2026-12-03
 
 ### Changed

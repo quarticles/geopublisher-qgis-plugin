@@ -64,8 +64,9 @@ share it with users. Users update by installing the new zip the same way and res
 
 ## 6. Publish to plugins.qgis.org
 
-The official QGIS plugin repository scans every upload and blocks a version with a critical
-finding. **A blocked version can't be unblocked**: only a new upload, with a new version number,
+The official QGIS plugin repository scans every upload and blocks a version with **any**
+Bandit or detect-secrets finding, including the ones its rules table lists as warnings (1.6.1 was
+blocked for `try`/`except`/`pass`, `import xml.etree` and a constant named `API_KEY_HINT`). **A blocked version can't be unblocked**: only a new upload, with a new version number,
 starts a new scan. So scan the zip before uploading it.
 
 ### Scan the zip first
@@ -76,16 +77,19 @@ python tools/qgis_repo_scan.py v1.2.0      # or HEAD
 ```
 
 [`tools/qgis_repo_scan.py`](../../tools/qgis_repo_scan.py) builds the zip as in step 3 and runs
-the site's checks: Bandit, detect-secrets and Flake8 with the rules the site marks critical, and
-its file checks (suspicious file types, binaries, executable bits, hidden files, compiled Python,
-25 MB). It lists warnings and fails on anything that would block the upload. GitHub runs it on
+the site's checks: Bandit and detect-secrets (every finding blocks), Flake8 (the site's critical
+codes block, the rest warn), and its file checks (suspicious file types, binaries, executable
+bits, hidden files, compiled Python, 25 MB). It lists warnings and fails on anything that would
+block the upload. GitHub runs it on
 every pull request (check *plugins.qgis.org scan*).
 
 Don't silence a critical finding with `# nosec` or `# noqa` (the scan ignores both, so it fails
 as the site might): the site may not honour them and config files
 "do not lower the bar". Fix the code instead, for example by naming a UI string
 `ACCOUNT_HINT` rather than `PASSWORD_HINT` (Bandit B105 reads any `*password*` or `*token*`
-name given a string as a hard-coded secret).
+name given a string as a hard-coded secret, and detect-secrets any `*api_key*` name). Read XML
+with `core/xml_safe.py`, never `xml.etree`, `xml.sax` or `xml.dom` (Bandit flags every import), and
+log an error you carry on after with `publish_log.ignored(...)` rather than `except: pass`.
 
 GitHub also scans the whole git history with [gitleaks](https://github.com/gitleaks/gitleaks)
 on every pull request (check *gitleaks*). To run it locally: `gitleaks git --redact .`. A finding

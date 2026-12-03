@@ -14,6 +14,8 @@ import uuid
 from qgis.core import QgsApplication, QgsAuthMethodConfig, QgsSettings
 from qgis.PyQt.QtCore import QCoreApplication
 
+from .publish_log import ignored
+
 _PREFIX = "geopublisher/v1/"
 # The package folder up to version 1.5, which is also the plugin's id in QGIS: settings saved under
 # it are copied once (migrate_from_old_name), and a copy of the old plugin still installed is
@@ -333,8 +335,8 @@ def remove_temporary_wms_authcfgs_on_quit():
 def _on_quit():
     try:
         remove_run_temporary_wms_authcfgs()
-    except Exception:                                  # QGIS is quitting: nothing more to do
-        pass
+    except Exception as e:                             # QGIS is quitting: nothing more to do
+        ignored("Removing this session's map logins", e)
 
 
 def remove_remembered_token_wms_authcfgs(server, keep_token=None):

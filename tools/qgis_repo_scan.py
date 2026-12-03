@@ -6,9 +6,12 @@ can't be unblocked, only replaced by a new upload. Run it on what will be releas
     python tools/qgis_repo_scan.py v1.6.0     # a tag
 
 The zip is built exactly as docs/development/releasing.md builds it (git archive of
-geopublisher/), so only committed files are checked. Critical findings (the ones the site
-blocks on, from https://plugins.qgis.org/docs/security-scanning/rules) fail the run; warnings
-are listed. Exit code 0: nothing blocks the upload.
+geopublisher/), so only committed files are checked. Every Bandit and detect-secrets finding
+fails the run: the site blocks a version on any of them, whatever its rules table
+(https://plugins.qgis.org/docs/security-scanning/rules) calls them. 1.6.1 was blocked for
+try/except/pass, import xml.etree and a constant named API_KEY_HINT, all "warnings" there.
+Flake8 and file findings, which don't block there, are listed as warnings. Exit code 0: nothing
+blocks the upload.
 """
 
 import ast
@@ -25,15 +28,6 @@ PACKAGE = "geopublisher"
 MAX_BYTES = 25 * 1024 * 1024
 REQUIRED = ("metadata.txt", "__init__.py", "LICENSE")
 
-# Bandit tests the site treats as critical (blocking, not skippable).
-BANDIT_CRITICAL = set("""
-    B102 B103 B105 B106 B107 B111 B201 B202 B301 B302 B304 B305 B306 B307 B312 B321 B323 B401
-    B402 B412 B413 B501 B502 B503 B505 B506 B507 B601 B602 B604 B605 B609 B610 B611 B612 B613
-    B615 B701""".split())
-# detect-secrets findings that only warn (KeywordDetector, the two entropy detectors) or inform
-# (IPPublicDetector); every other detector the site runs is critical.
-SECRETS_NOT_CRITICAL = {"Secret Keyword", "Base64 High Entropy String", "Hex High Entropy String",
-                        "Public IP (ipv4)"}
 FLAKE8_CRITICAL = "E901,E902,E999,F821,F823,F831"
 FLAKE8_WARNING = ("C901,E101,E711,E712,E713,E714,E721,E722,E731,E741,E742,E743,F402,F403,F404,F405,"
                   "F811,F822,F901,W605")
@@ -182,7 +176,7 @@ def bandit(folder, errors, warnings):
     for r in results:
         where = f"{os.path.relpath(r['filename'], folder)}:{r['line_number']}"
         text = f"bandit {r['test_id']} {where}: {r['issue_text']}"
-        (errors if r["test_id"] in BANDIT_CRITICAL else warnings).append(text)
+        errors.append(text)
 
 
 def detect_secrets(folder, errors, warnings):
@@ -195,7 +189,7 @@ def detect_secrets(folder, errors, warnings):
     for filename, found in results.items():
         for secret in found:
             text = f"detect-secrets {secret['type']} {filename}:{secret['line_number']}"
-            (warnings if secret["type"] in SECRETS_NOT_CRITICAL else errors).append(text)
+            errors.append(text)
 
 
 def flake8(folder, errors, warnings):

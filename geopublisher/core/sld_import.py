@@ -18,13 +18,12 @@ import json
 import os
 import re
 import tempfile
-import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 
 from qgis.core import Qgis, QgsMapLayer, QgsMapLayerStyle, QgsReadWriteContext, QgsSimpleMarkerSymbolLayerBase
 from qgis.PyQt.QtXml import QDomDocument
 
-from . import icons, sld_check, sld_raster
+from . import icons, sld_check, sld_raster, xml_safe
 from .sld_check import element_text as _text
 from .sld_check import local_name as _local
 
@@ -113,7 +112,7 @@ def analyse(body, base_dir=None):
     info.errors = sld_check.check(body)[0]
     if info.errors:
         return info
-    root = ET.fromstring(body.strip())
+    root = xml_safe.fromstring(body.strip())
     styles = [element for element in root.iter() if _local(element.tag) == "userstyle"]
     info.styles = [next((_text(c) for c in style if _local(c.tag) == "name"), "") for style in styles]
     first = styles[0] if styles else root                       # QGIS reads the first style only
@@ -349,7 +348,7 @@ def canonical(xml):
     order that changes with each QGIS session), the ids QGIS makes anew for symbols, rules and
     categories left out, and without the QGIS version. Symbols kept as XML inside an attribute
     (a label's callout) are made canonical too."""
-    root = ET.fromstring(re.sub(r"<!DOCTYPE[^>]*>", "", xml, count=1))
+    root = xml_safe.fromstring(re.sub(r"<!DOCTYPE[^>]*>", "", xml, count=1))
     if root.tag == "qgis":
         root.attrib.pop("version", None)
     for element in root.iter():
@@ -358,10 +357,10 @@ def canonical(xml):
             if value.lstrip().startswith("<"):
                 try:
                     value = canonical(value)
-                except ET.ParseError:
+                except xml_safe.ParseError:
                     pass
             element.set(key, value)
-    return ET.canonicalize(ET.tostring(root, encoding="unicode"), strip_text=True)
+    return xml_safe.canonical(root, strip_text=True)
 
 
 def body_hash(body):
@@ -370,8 +369,8 @@ def body_hash(body):
     reformatted is still the one that was applied."""
     text = (body or "").replace("\r\n", "\n").strip()
     try:
-        text = ET.canonicalize(xml_data=re.sub(r"^<\?xml[^>]*\?>", "", text), strip_text=True)
-    except ET.ParseError:
+        text = xml_safe.canonicalize(re.sub(r"^<\?xml[^>]*\?>", "", text), strip_text=True)
+    except xml_safe.ParseError:
         pass
     return hashlib.sha1(text.encode("utf-8"), usedforsecurity=False).hexdigest()
 

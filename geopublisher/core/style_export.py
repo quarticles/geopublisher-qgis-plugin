@@ -2,12 +2,11 @@ import math
 import re
 import tempfile
 import os
-import xml.etree.ElementTree as ET
-from xml.sax.saxutils import escape
 
 from qgis.core import Qgis
 
-from . import sld_check
+from . import sld_check, xml_safe
+from .publish_log import ignored
 
 # How a QGIS colour ramp reads values, as a GeoServer ColorMap type.
 COLOR_MAP_TYPES = {
@@ -30,7 +29,7 @@ def quantity(value):
 def attribute(text):
     """Text for an XML attribute in double quotes: QGIS's default class labels ("<= 10", "> 250")
     and labels with & or quotes otherwise break the SLD."""
-    return escape(str(text), {'"': "&quot;"})
+    return xml_safe.escape(str(text), quote=True)
 
 
 def entry_opacity(color):
@@ -107,8 +106,8 @@ class StyleExporter:
             if tmp_path and os.path.exists(tmp_path):
                 try:
                     os.unlink(tmp_path)
-                except Exception:
-                    pass
+                except OSError as e:
+                    ignored("Removing a temporary style file", e)
 
     # ── Raster SLD generation ─────────────────────────────────────────────────
 
@@ -151,10 +150,10 @@ class StyleExporter:
                     band = 1
                 sym = StyleExporter._gray_symbolizer(band, opacity)
 
-            sld = StyleExporter._raster_sld_wrap(escape(layer.name()), sym)
+            sld = StyleExporter._raster_sld_wrap(xml_safe.escape(layer.name()), sym)
             try:
-                ET.fromstring(sld.encode("utf-8"))      # never send Graph an SLD it can't read
-            except ET.ParseError as e:
+                xml_safe.fromstring(sld.encode("utf-8"))      # never send Graph an SLD it can't read
+            except xml_safe.ParseError as e:
                 return False, f"Raster SLD generation produced invalid XML: {e}"
             return True, sld
 
@@ -430,28 +429,18 @@ class StyleExporter:
                                 continue
                             sl = sym.symbolLayer(0)
                             fill = sl.color().name()
-                            stroke = '#333333'
-                            width = '0.26'
-                            try:
-                                stroke = sl.strokeColor().name()
-                            except Exception:
-                                pass
-                            try:
-                                width = str(round(sl.strokeWidth(), 3))
-                            except Exception:
-                                pass
+                            stroke = sl.strokeColor().name() if hasattr(sl, 'strokeColor') else '#333333'
+                            width = str(round(sl.strokeWidth(), 3)) if hasattr(sl, 'strokeWidth') else '0.26'
                             entry = (fill, stroke, width)
                             cat_map[str(cat.label())] = entry
                             # also index by value for robustness
-                            try:
-                                v = str(cat.value())
-                                if v and v not in cat_map:
-                                    cat_map[v] = entry
-                            except Exception:
-                                pass
+                            v = str(cat.value())
+                            if v and v not in cat_map:
+                                cat_map[v] = entry
                             if fallback_colors is None:
                                 fallback_colors = entry
-                        except Exception:
+                        except Exception as e:
+                            ignored(f"Reading the colours of category {cat.label()!r}", e)
                             continue
 
                 elif hasattr(renderer, 'symbol'):
@@ -463,8 +452,8 @@ class StyleExporter:
                             sl.strokeColor().name() if hasattr(sl, 'strokeColor') else '#333333',
                             str(round(sl.strokeWidth(), 3)) if hasattr(sl, 'strokeWidth') else '0.26',
                         )
-            except Exception:
-                pass
+            except Exception as e:
+                ignored("Reading the layer's colours for the SLD", e)
 
             if not cat_map and not fallback_colors:
                 return sld_text
