@@ -18,6 +18,13 @@ _LEVELS = {"info": Qgis.MessageLevel.Info, "warning": Qgis.MessageLevel.Warning,
            "error": Qgis.MessageLevel.Critical}
 
 
+def ignored(what, error):
+    """An error the plugin carries on after (tidying up, an optional detail), written to the
+    GeoPublisher log tab instead of being dropped silently."""
+    QgsMessageLog.logMessage(redact(f"{what}: {type(error).__name__}: {error}"), LOG_TAB,
+                             Qgis.MessageLevel.Info, notifyUser=False)
+
+
 class PublishLog:
     """Lines are added from the publish task's thread and read from the main thread."""
 

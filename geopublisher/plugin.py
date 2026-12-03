@@ -26,8 +26,9 @@ class GeoPublisherPlugin:
             settings.remove_orphaned_temporary_wms_authcfgs()   # session-only logins left by a crash
             settings.remove_temporary_wms_authcfgs_on_quit()    # this run's, when QGIS quits
             self._point_out_old_plugin()
-        except Exception:                                        # never stop QGIS from loading the plugin
-            pass
+        except Exception as e:                                   # never stop QGIS from loading the plugin
+            from .core.publish_log import ignored
+            ignored("Tidying up saved settings at start", e)
 
         icon = brand.graph_icon()
         self.action = QAction(icon, "Publish with GeoPublisher…", self.iface.mainWindow())
