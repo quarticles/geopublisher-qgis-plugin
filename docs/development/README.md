@@ -32,7 +32,7 @@ QGIS instead: Plugin Reloader can miss modules it hasn't seen before.
 
 The suite runs in a headless QGIS with a throw-away profile, password database and network
 cache (a temporary folder, removed when the run ends, not your own QGIS profile or cache), against
-`FakeGraph`, a local HTTP server that behaves like the server's API. No GeoPublisher server or network is
+`FakeGraph`, a local HTTP server that behaves like the server's API. No real server or network is
 needed.
 
 Run it with the Python that ships with each QGIS:

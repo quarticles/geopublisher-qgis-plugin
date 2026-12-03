@@ -19,7 +19,8 @@ class AboutDialog(QDialog):
         header.addWidget(mark)
         header.addWidget(title, 1)
 
-        about = QLabel("Publish vector layers and rasters from QGIS to a GeoPublisher server. "
+        about = QLabel("Publish vector layers and rasters from QGIS to Quarticle's cloud-based location intelligence "
+                       "platform. "
                        "Sign in with your account or an API token, pick a layer and publish.")
         about.setWordWrap(True)
 

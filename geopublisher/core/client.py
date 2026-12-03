@@ -43,8 +43,8 @@ from .rules import layer_status, short_name, waiting_reason
 ASK_ADMIN = "Ask your administrator for help."
 REFUSED_API_KEY = "This API token isn't valid. Check it, or ask your administrator for help."
 REFUSED_LOGIN = "Wrong username or password. Check them, or ask your administrator for help."
-WRONG_ADDRESS = ("No GeoPublisher server answered at this address. "
-                 "Use the address you open the web app with.")
+WRONG_ADDRESS = ("Nothing answered at this address. "
+                 "Use the address you open the platform with.")
 NOT_ALLOWED = "You aren't allowed to do this. " + ASK_ADMIN
 SESSION_ENDED = "The server ended the session. Sign in again."
 

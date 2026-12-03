@@ -1,7 +1,7 @@
 # GeoPublisher documentation
 
 GeoPublisher is a QGIS plugin that publishes vector layers and rasters to
-a GeoPublisher server. It signs in with your account and uses the server's
+Quarticle's cloud-based location intelligence platform. It signs in with your account and uses the server's
 GeoPublisher API, so a layer published from QGIS is the same as one published from the web app.
 Like the web app's GeoPublisher, it's one panel (docked at the bottom of QGIS) with four tabs:
 Layers, Publish, Access and Styles.

@@ -110,7 +110,7 @@ From [publish](https://plugins.qgis.org/docs/publish), [approval](https://plugin
 - [ ] **Licence** compatible with GPLv2 or later: `LICENSE` (no extension) in the zip. Ours: GPL-2.0-or-later.
 - [ ] **metadata.txt**: name, qgisMinimumVersion, description, about, version (MAJOR.MINOR.PATCH),
       author, email, repository; no HTML (not even `<` or `>`) in description, about or changelog;
-      a changelog entry for each new version; external dependencies (an account on a GeoPublisher server)
+      a changelog entry for each new version; external dependencies (an account on the platform)
       stated in `about`; icon a PNG or JPEG.
 - [ ] **QGIS 4**: `qgisMaximumVersion=4.99` lists the plugin for QGIS 4; `supportsQt6` has no
       effect. Qt imports through `qgis.PyQt` only. The site's Qt6 check is informational.
