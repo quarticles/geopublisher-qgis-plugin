@@ -49,6 +49,19 @@ class MetadataTest(unittest.TestCase):
         for page, text in pages.items():
             self.assertEqual(set(re.findall(r"QGIS \**(3\.\d+)(?:\+| or later)", text)), {oldest}, page)
 
+    def test_says_platform_not_server(self):
+        """Users read about Quarticle's location intelligence platform, not a "GeoPublisher server"
+        (the web app's name stays out: tests/test_neutral_wording.py)."""
+        meta = metadata()
+        self.assertIn("cloud-based location intelligence platform", meta["description"])
+        self.assertIn("cloud-based location intelligence platform", meta["about"])
+        self.assertIn("version 2 or later", meta["about"])
+        pages = ["README.md", "docs/README.md", "geopublisher/metadata.txt", "geopublisher/ui/about_dialog.py",
+                 "geopublisher/core/client.py"]
+        for page in pages:
+            with open(os.path.join(ROOT, page), encoding="utf-8") as fh:
+                self.assertNotIn("geopublisher server", fh.read().lower(), page)
+
     def test_no_html(self):
         """description, about and changelog: no HTML allowed (not even a stray < or >)."""
         meta = metadata()

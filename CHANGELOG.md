@@ -6,6 +6,13 @@ All notable changes to GeoPublisher are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The plugin manager's **About** text, the About window, the README and the docs describe what
+  the plugin publishes to, Quarticle's cloud-based location intelligence platform, instead of "a
+  GeoPublisher server". The sign-in error for a wrong address now reads *Nothing answered at this
+  address. Use the address you open the platform with.*
+
 ## [1.6.1] - 2026-12-03
 
 ### Changed

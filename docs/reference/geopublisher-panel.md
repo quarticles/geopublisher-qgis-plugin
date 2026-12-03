@@ -37,8 +37,8 @@ administrator.* or *Need an account? Ask your administrator. Microsoft sign-in i
 supported.*
 
 A refused sign-in shows one plain sentence, such as *This API token isn't valid. Check it, or ask
-your administrator for help.* or *No GeoPublisher server answered at this address. Use the address
-you open the web app with.* ([all of them](../troubleshooting.md#signing-in)), and **Report this
+your administrator for help.* or *Nothing answered at this address. Use the address you open
+the platform with.* ([all of them](../troubleshooting.md#signing-in)), and **Report this
 problem…**, which sends the exact reason (the server's answer, the missing right) to support.
 
 When you open the panel from **Publish with GeoPublisher…** while signed out, it goes to the Publish

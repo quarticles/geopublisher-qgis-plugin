@@ -20,8 +20,8 @@ every token this way.
 Your administrator must give the token the `WRITE_PUBLISHING` right, and set `geopublisher:workspace`
 on one of its roles (for an account: set its publishing workspace).
 
-**"No GeoPublisher server answered at this address."**
-Use the address you open the web app with, for example `https://geopublisher.example.com`.
+**"Nothing answered at this address."**
+Use the address you open the platform with, for example `https://geopublisher.example.com`.
 
 **"Cannot reach https://…"**
 Check the server address and your network or proxy. The plugin uses QGIS's proxy settings

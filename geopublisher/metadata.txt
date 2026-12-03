@@ -2,14 +2,14 @@
 name=GeoPublisher
 qgisMinimumVersion=3.44
 qgisMaximumVersion=4.99
-description=GeoPublisher by Quarticle: publish your QGIS layers to a GeoPublisher server
-about=GeoPublisher by Quarticle. Publish vector layers and rasters from QGIS to a GeoPublisher server in one step.
+description=Publish your QGIS layers to Quarticle's cloud-based location intelligence platform in one step.
+about=GeoPublisher by Quarticle. Publish vector layers and rasters from QGIS straight to Quarticle's cloud-based location intelligence platform, where your team turns geospatial data into interactive maps and insights.
 
-    Everything is in one GeoPublisher panel, docked at the bottom of QGIS, with the same tabs as the web app's GeoPublisher: Layers, Publish, Access and Styles. Sign in with your account or an API token, choose a layer, check the fields and click Publish. The layer keeps its QGIS style, appears in the web app's GeoPublisher, and can be added back to the QGIS map.
+    Everything is in one GeoPublisher panel, docked at the bottom of QGIS, with the same tabs as GeoPublisher on the platform: Layers, Publish, Access and Styles. Sign in with your account or an API token, choose a layer, check the fields and click Publish. The layer keeps its QGIS style, is ready to explore and share on the platform, and can be added back to the QGIS map.
 
-    Requires an account or API token with publishing rights on a GeoPublisher server: to get one, ask your organisation's administrator or write to contact@quarticle.ch. Works with QGIS 3.44 or later, including QGIS 4.
+    Requires an account or API token with publishing rights on the platform: to get one, ask your organisation's administrator or write to contact@quarticle.ch. Works with QGIS 3.44 or later, including QGIS 4.
 
-    Licensed under the GNU General Public License, version 2 or (at your option) any later version.
+    Licensed under the GNU General Public License, version 2 or later.
 version=1.6.1
 author=Quarticle
 email=contact@quarticle.ch
