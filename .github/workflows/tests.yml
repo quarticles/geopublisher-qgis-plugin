@@ -1,0 +1,91 @@
+# The test suite on QGIS 3 (Qt5) and QGIS 4 (Qt6), the plugins.qgis.org scan of the plugin zip,
+# and a gitleaks scan of the whole history, for every pull request and every push to develop and
+# main, and the feature freeze check on pull requests. The test checks ("QGIS 3.44",
+# "QGIS 4.2") are required by branch protection; add "plugins.qgis.org scan" there too.
+name: tests
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: QGIS ${{ matrix.qgis }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        qgis: ["3.44", "4.2"]     # the LTR and the current release; bump with new releases
+    container:
+      image: qgis/qgis:${{ matrix.qgis }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the tests
+        run: python3 tests/run.py
+
+  qgis-repo-scan:
+    name: plugins.qgis.org scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the site's scanners
+        run: pip install bandit==1.9.4 detect-secrets==1.5.0 flake8==7.5.0
+      - name: Scan the plugin zip as plugins.qgis.org does
+        run: python tools/qgis_repo_scan.py
+
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      VERSION: "8.30.1"
+      SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # every commit, not only the last
+      # The program itself, checked against its release checksum (the gitleaks Action needs a
+      # paid licence on organisation repos). Findings checked by hand go in .gitleaksignore.
+      - name: Install gitleaks
+        run: |
+          curl -sSfL -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "${SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+      - name: Scan the history for secrets
+        run: ./gitleaks git --redact --no-banner --exit-code 1 .
+
+  # While .github/feature-freeze exists (it holds the version being frozen, e.g. 1.7.0), a pull
+  # request from a feature/ branch fails: only fixes, tests and docs go in until the release.
+  # The release branch deletes the file. See CONTRIBUTING.md, "Feature freeze".
+  feature-freeze:
+    name: feature freeze
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: No features while frozen
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [ -f .github/feature-freeze ] && [[ "$HEAD_REF" == feature/* ]]; then
+            echo "::error::Feature freeze for $(cat .github/feature-freeze): only fixes, tests and docs are merged until the release. Keep $HEAD_REF open for after it."
+            exit 1
+          fi
+          echo "OK: $HEAD_REF"

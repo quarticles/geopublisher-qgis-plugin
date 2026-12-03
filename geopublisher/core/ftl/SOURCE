@@ -1,0 +1,4 @@
+process-data 7e010ea (2026-11-10)
+src/methods/ftl_templates.py, src/methods/ftl_validator.py: trimmed by tools/ftl_extract.py to the
+definitions the plugin uses (TAKE), each copied line for line. src/methods/ftl_assets/*.ftl: unchanged.
+Made by tools/sync_process_data_ftl.sh. Don't edit these files here.

@@ -1,0 +1,36 @@
+[general]
+name=GeoPublisher
+qgisMinimumVersion=3.44
+qgisMaximumVersion=4.99
+description=GeoPublisher by Quarticle: publish your QGIS layers to a GeoPublisher server
+about=GeoPublisher by Quarticle. Publish vector layers and rasters from QGIS to a GeoPublisher server in one step.
+
+    Everything is in one GeoPublisher panel, docked at the bottom of QGIS, with the same tabs as the web app's GeoPublisher: Layers, Publish, Access and Styles. Sign in with your account or an API token, choose a layer, check the fields and click Publish. The layer keeps its QGIS style, appears in the web app's GeoPublisher, and can be added back to the QGIS map.
+
+    Requires an account or API token with publishing rights on a GeoPublisher server: to get one, ask your organisation's administrator or write to contact@quarticle.ch. Works with QGIS 3.44 or later, including QGIS 4.
+
+    Licensed under the GNU General Public License, version 2 or (at your option) any later version.
+version=1.6.1
+author=Quarticle
+email=contact@quarticle.ch
+changelog=1.6.1 - Ready for the QGIS plugin repository: no server is filled in before your first sign-in (type your server's address), problem reports go to contact@quarticle.ch only, About says how to get an account, and the links point at the repository's new address. Needs QGIS 3.44 or later. Fixed: publishing a raster failed at Prepare data with an older GDAL (module 'osgeo.gdal' has no attribute 'SetThreadLocalConfigOption').
+    1.6.0 - The plugin folder is now geopublisher, ready for the QGIS plugin repository: upgrading from 1.5 installs it next to the old plugin (uninstall the old one once); servers, usernames and saved logins carry over. Licensed GPL-2.0-or-later. Sign in with an API token. Use cases grouped by goal, with checks for combinations the web map can't show, and a Use cases reference page. Map popups for rasters, editable after publishing. SVG markers and fills uploaded with the style, labels and scale ranges published. VRT rasters. Stop while publishing, a Log of every step, and a faster result with Add to map as soon as the layer is Ready. Styles tab: open an SLD file, apply an SLD to a QGIS layer, searchable Style box. Raster preparation uses all CPU cores. Many fixes: layers with the same name in another workspace, a large vector layer no longer pauses QGIS when its style changes, proxy errors after an upload, Layers tab refreshes, signing out during a publish.
+    1.5.3 - Publishing a raster with its QGIS style no longer fails at Upload style (invalid SLD XML) when a class label or the layer name has a less-than, greater-than or ampersand sign, such as QGIS's own Discrete labels ("less than or equal to 10 days"). Line numbers in the Styles tab's SLD editor; the line the server names in an error is selected.
+    1.5.2 - Raster styles made from QGIS draw on GeoServer as in QGIS: Discrete colour ramps are published as classes (not a smooth ramp), with values on a class bound in the same class as in QGIS; Exact ramps as one colour per value; the open last class no longer breaks the style ("inf"); values keep all their digits.
+    1.5.1 - Matches the web app's GeoPublisher: no use case preselected (rasters were marked GeoTIFF, the web app's FTL use case), the web app's descriptions, vector use cases read from the server, other keywords kept. Style names unique across workspaces, and a style left by a failed publish is reused. Target Table shown as the server names it. Save Style accepts styles the server accepts (markers and local images are warnings). Import status errors are retried; long imports end with a warning, not a failure. Style and layer lists refresh when their tabs open.
+    1.5.0 - More raster checks before publishing: missing NoData values, rasters with no data (stopped before the upload), values stored as Float32, colour tables, why and where a raster is reprojected, and its size after conversion; upload-only checks are hidden when publishing from the server's cloud storage. Fixed a GDAL error when choosing a raster, and files are uploaded as is only when the server accepts them.
+    1.4.0 - Renamed GeoPublisher. Styles are checked before they're sent: markers GeoServer can't draw (such as star_diamond) are replaced, SVG/image symbols pointing at files on your computer are refused, and QGIS styles with SVG symbols are exported correctly (xlink). Publish only the selected features of a vector layer. The Publish tab follows the layer clicked in the Layers panel, switching between the raster and vector forms.
+    1.3.0 - One GeoPublisher panel docked at the bottom of QGIS, like the web app's GeoPublisher, instead of separate windows: Layers, Publish, Access and Styles tabs, sign-in inside the panel. Publish has the web app's raster and vector forms (SRS; Source/Target EPSG, Target Table, GeoPackage layer) and its Commit Publish? summary. Access is its own tab, shown only with the right to change access. New Styles tab: browse, edit and create workspace styles.
+    1.2.0 - My layers works like the web app: Ready/Pending/Failed status with the reason, search and filters, refresh every 10 seconds, and a Layer Status pane to change a layer's style and use cases, choose which roles can see it, and unpublish it. Publishing waits until the layer is Ready before offering Add to map. Vector files in the server's cloud storage can be published without uploading. Publish window: Use cases picker and the web app's title rules. Documentation.
+    1.1.0 - New look: account area separated from the publish form, collapsed Options, one-line checks, progress bar, Add to map from the message bar, About box. Rasters from S3/Azure/GCS/https/PostGIS; rasters in the server's cloud storage can be published in place. Add to map reads the layer name from the server's WMS.
+    1.0.0 - Rewritten: publishes through the server's GeoPublisher API (sign in with your account) instead of writing to PostGIS/GeoServer directly. One simple publish window, My layers list, add published layers to the map. QGIS 3.40+ and QGIS 4 (Qt6) support.
+    0.2.0 - Direct PostGIS + GeoServer publishing (dock with six tabs)
+    0.1.0 - MVP release: vector publish to PostGIS + GeoServer
+repository=https://github.com/quarticles/geopublisher-qgis-plugin
+tracker=https://github.com/quarticles/geopublisher-qgis-plugin/issues
+homepage=https://github.com/quarticles/geopublisher-qgis-plugin#readme
+tags=publish,geoserver,vector,raster,geotiff,sld,wms
+category=Web
+icon=icons/icon.png
+experimental=True
+deprecated=False
