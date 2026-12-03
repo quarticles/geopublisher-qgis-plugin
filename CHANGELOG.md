@@ -6,6 +6,8 @@ All notable changes to GeoPublisher are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.6.2] - 2026-12-03
+
 ### Changed
 
 - The plugin manager's **About** text, the About window, the README and the docs describe what
