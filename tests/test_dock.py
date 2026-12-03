@@ -599,8 +599,8 @@ class SignInMessagesTest(unittest.TestCase):
             self.form.token.setText("01JTOKEN")
             self.form.username.setText("analyst1")
             self.form.password.setText("secret")
-            details = self.fails_with("No GeoPublisher server answered at this address. "
-                                      "Use the address you open the web app with.")
+            details = self.fails_with("Nothing answered at this address. "
+                                      "Use the address you open the platform with.")
             self.assertIn("404", details)
 
 

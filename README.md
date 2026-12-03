@@ -1,7 +1,7 @@
 # GeoPublisher by Quarticle
 
-A QGIS plugin to publish vector layers and rasters to a GeoPublisher server. Made by
-[Quarticle](https://quarticle.ch).
+A QGIS plugin to publish vector layers and rasters to Quarticle's cloud-based location intelligence platform.
+Made by [Quarticle](https://quarticle.ch).
 
 The plugin signs in with your account and uses the server's GeoPublisher API: the server imports the
 data, sets the layer up on its map and records you as the owner, exactly as if you had
@@ -17,7 +17,7 @@ published from the web app.
 Everything is in one **GeoPublisher** panel docked at the bottom of QGIS, with the same four
 tabs as the web app's GeoPublisher: Layers, Publish, Access and Styles.
 
-You need an account or API token with publishing rights on a GeoPublisher server. To get one,
+You need an account or API token with publishing rights on the platform. To get one,
 ask your organisation's administrator or write to [contact@quarticle.ch](mailto:contact@quarticle.ch).
 
 Works with **QGIS 3.44 or later, including QGIS 4** (Qt5 and Qt6).

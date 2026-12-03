@@ -1,4 +1,4 @@
-"""The plugin is GeoPublisher and talks to a GeoPublisher server: what users read (the package's
+"""The plugin is GeoPublisher and publishes to Quarticle's platform: what users read (the package's
 messages, metadata.txt, the docs, README, CONTRIBUTING and the changelog) doesn't name the web app
 the server belongs to, nor any client. Technical names stay: URL paths (/graph/api/v1), the
 package (geopublisher), class names (GraphClient, GraphError, FakeGraph)."""

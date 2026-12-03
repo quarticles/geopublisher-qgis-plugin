@@ -25,12 +25,11 @@ from collections import OrderedDict
 from dataclasses import dataclass, field
 from html import unescape
 from urllib.parse import parse_qs, unquote, urlsplit
-import xml.etree.ElementTree as ET
-from xml.sax.saxutils import escape
 
 from qgis.core import QgsApplication, QgsPathResolver, QgsSymbolLayerUtils
 from qgis.PyQt.QtGui import QColor
 
+from . import xml_safe
 from .client import GraphError
 
 MAX_BYTES = 512 * 1024           # Graph's limit per icon
@@ -106,8 +105,8 @@ def check_svg(content):
     if re.search(r"<\?(?!xml[\s?])", text):
         return "has a processing instruction, which the server doesn't accept"
     try:
-        root = ET.fromstring(content)
-    except ET.ParseError as e:
+        root = xml_safe.fromstring(content)
+    except xml_safe.ParseError as e:
         return f"isn't well-formed XML ({e})"
     if root.tag.rsplit("}", 1)[-1].lower() != "svg":
         return "isn't an SVG (its root element isn't <svg>)"
@@ -280,8 +279,8 @@ def _bake(data, params):
             return content              # check_svg reports it
     try:
         # Canonical XML has no declaration and is UTF-8, which is what Graph reads.
-        return ET.canonicalize(source, strip_text=False).encode("utf-8")
-    except (ET.ParseError, LookupError, ValueError):
+        return xml_safe.canonicalize(source, strip_text=False).encode("utf-8")
+    except (xml_safe.ParseError, LookupError, ValueError):
         return content                  # check_svg reports it
 
 
@@ -447,7 +446,7 @@ def localize(sld, base_dir):
         if not full:
             return text
         _, _, query = unescape(href.group(3)).strip().partition("?")
-        value = escape(full + ("?" + query if query else ""), {'"': "&quot;", "'": "&apos;"})
+        value = xml_safe.escape(full + ("?" + query if query else ""), quote=True, apostrophe=True)
         return text[:href.start(3)] + value + text[href.end(3):]
     return _EXTERNAL.sub(swap, sld)
 

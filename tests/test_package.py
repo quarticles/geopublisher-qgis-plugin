@@ -2,6 +2,7 @@
 
 import configparser
 import importlib.util
+import json
 import os
 import re
 import subprocess
@@ -48,6 +49,19 @@ class MetadataTest(unittest.TestCase):
                 pages[page] = fh.read()
         for page, text in pages.items():
             self.assertEqual(set(re.findall(r"QGIS \**(3\.\d+)(?:\+| or later)", text)), {oldest}, page)
+
+    def test_says_platform_not_server(self):
+        """Users read about Quarticle's location intelligence platform, not a "GeoPublisher server"
+        (the web app's name stays out: tests/test_neutral_wording.py)."""
+        meta = metadata()
+        self.assertIn("cloud-based location intelligence platform", meta["description"])
+        self.assertIn("cloud-based location intelligence platform", meta["about"])
+        self.assertIn("version 2 or later", meta["about"])
+        pages = ["README.md", "docs/README.md", "geopublisher/metadata.txt", "geopublisher/ui/about_dialog.py",
+                 "geopublisher/core/client.py"]
+        for page in pages:
+            with open(os.path.join(ROOT, page), encoding="utf-8") as fh:
+                self.assertNotIn("geopublisher server", fh.read().lower(), page)
 
     def test_no_html(self):
         """description, about and changelog: no HTML allowed (not even a stray < or >)."""
@@ -147,6 +161,39 @@ class ScanToolTest(unittest.TestCase):
         with mock.patch.object(tool, "run", return_value=done) as run:
             tool.bandit("folder", [], [])
         self.assertIn("--ignore-nosec", run.call_args[0][0])
+
+    def test_every_bandit_finding_blocks(self):
+        """plugins.qgis.org blocked 1.6.1 for Bandit findings its rules table calls warnings
+        (B110 try/except/pass, B405 import xml.etree): any Bandit finding blocks."""
+        tool = scan_tool()
+        found = subprocess.CompletedProcess([], 1, stderr="", stdout=json.dumps({"results": [
+            {"filename": "folder/a.py", "line_number": 3, "test_id": test, "issue_text": "x"}
+            for test in ("B110", "B405", "B314")]}))
+        errors, warnings = [], []
+        with mock.patch.object(tool, "run", return_value=found):
+            tool.bandit("folder", errors, warnings)
+        self.assertEqual((len(errors), warnings), (3, []))
+
+    def test_every_secret_finding_blocks(self):
+        """1.6.1 was blocked for a "Secret Keyword" (a constant named API_KEY_HINT)."""
+        tool = scan_tool()
+        found = subprocess.CompletedProcess([], 0, stderr="", stdout=json.dumps({"results": {
+            "ui/form.py": [{"type": "Secret Keyword", "line_number": 22}]}}))
+        errors, warnings = [], []
+        with mock.patch.object(tool, "run", return_value=found):
+            tool.detect_secrets("folder", errors, warnings)
+        self.assertEqual((len(errors), warnings), (1, []))
+
+    def test_the_package_has_no_bandit_or_secret_finding(self):
+        """The real package, scanned as the site scans it (skipped without the scanners)."""
+        tool = scan_tool()
+        for module in ("bandit", "detect_secrets"):
+            if importlib.util.find_spec(module) is None:
+                self.skipTest(f"{module} isn't installed")
+        errors, warnings = [], []
+        tool.bandit(PACKAGE, errors, warnings)
+        tool.detect_secrets(PACKAGE, errors, warnings)
+        self.assertEqual(errors, [])
 
     def test_flake8_that_doesnt_run_fails_the_scan(self):
         """Without flake8 installed, the scan stops instead of reporting nothing found."""

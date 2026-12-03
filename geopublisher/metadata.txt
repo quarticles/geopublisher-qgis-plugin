@@ -2,18 +2,19 @@
 name=GeoPublisher
 qgisMinimumVersion=3.44
 qgisMaximumVersion=4.99
-description=GeoPublisher by Quarticle: publish your QGIS layers to a GeoPublisher server
-about=GeoPublisher by Quarticle. Publish vector layers and rasters from QGIS to a GeoPublisher server in one step.
+description=Publish your QGIS layers to Quarticle's cloud-based location intelligence platform in one step.
+about=GeoPublisher by Quarticle. Publish vector layers and rasters from QGIS straight to Quarticle's cloud-based location intelligence platform, where your team turns geospatial data into interactive maps and insights.
 
-    Everything is in one GeoPublisher panel, docked at the bottom of QGIS, with the same tabs as the web app's GeoPublisher: Layers, Publish, Access and Styles. Sign in with your account or an API token, choose a layer, check the fields and click Publish. The layer keeps its QGIS style, appears in the web app's GeoPublisher, and can be added back to the QGIS map.
+    Everything is in one GeoPublisher panel, docked at the bottom of QGIS, with the same tabs as GeoPublisher on the platform: Layers, Publish, Access and Styles. Sign in with your account or an API token, choose a layer, check the fields and click Publish. The layer keeps its QGIS style, is ready to explore and share on the platform, and can be added back to the QGIS map.
 
-    Requires an account or API token with publishing rights on a GeoPublisher server: to get one, ask your organisation's administrator or write to contact@quarticle.ch. Works with QGIS 3.44 or later, including QGIS 4.
+    Requires an account or API token with publishing rights on the platform: to get one, ask your organisation's administrator or write to contact@quarticle.ch. Works with QGIS 3.44 or later, including QGIS 4.
 
-    Licensed under the GNU General Public License, version 2 or (at your option) any later version.
-version=1.6.1
+    Licensed under the GNU General Public License, version 2 or later.
+version=1.6.2
 author=Quarticle
 email=contact@quarticle.ch
-changelog=1.6.1 - Ready for the QGIS plugin repository: no server is filled in before your first sign-in (type your server's address), problem reports go to contact@quarticle.ch only, About says how to get an account, and the links point at the repository's new address. Needs QGIS 3.44 or later. Fixed: publishing a raster failed at Prepare data with an older GDAL (module 'osgeo.gdal' has no attribute 'SetThreadLocalConfigOption').
+changelog=1.6.2 - Passes the QGIS plugin repository's security scan, which blocked 1.6.1: XML is read with the plugin's own safe reader (external entities and entity-expansion bombs refused; styles, icons and stored hashes unchanged), and errors the plugin carries on after go to the GeoPublisher log. The About text describes Quarticle's cloud-based location intelligence platform.
+    1.6.1 - Ready for the QGIS plugin repository: no server is filled in before your first sign-in (type your server's address), problem reports go to contact@quarticle.ch only, About says how to get an account, and the links point at the repository's new address. Needs QGIS 3.44 or later. Fixed: publishing a raster failed at Prepare data with an older GDAL (module 'osgeo.gdal' has no attribute 'SetThreadLocalConfigOption').
     1.6.0 - The plugin folder is now geopublisher, ready for the QGIS plugin repository: upgrading from 1.5 installs it next to the old plugin (uninstall the old one once); servers, usernames and saved logins carry over. Licensed GPL-2.0-or-later. Sign in with an API token. Use cases grouped by goal, with checks for combinations the web map can't show, and a Use cases reference page. Map popups for rasters, editable after publishing. SVG markers and fills uploaded with the style, labels and scale ranges published. VRT rasters. Stop while publishing, a Log of every step, and a faster result with Add to map as soon as the layer is Ready. Styles tab: open an SLD file, apply an SLD to a QGIS layer, searchable Style box. Raster preparation uses all CPU cores. Many fixes: layers with the same name in another workspace, a large vector layer no longer pauses QGIS when its style changes, proxy errors after an upload, Layers tab refreshes, signing out during a publish.
     1.5.3 - Publishing a raster with its QGIS style no longer fails at Upload style (invalid SLD XML) when a class label or the layer name has a less-than, greater-than or ampersand sign, such as QGIS's own Discrete labels ("less than or equal to 10 days"). Line numbers in the Styles tab's SLD editor; the line the server names in an error is selected.
     1.5.2 - Raster styles made from QGIS draw on GeoServer as in QGIS: Discrete colour ramps are published as classes (not a smooth ramp), with values on a class bound in the same class as in QGIS; Exact ramps as one colour per value; the open last class no longer breaks the style ("inf"); values keep all their digits.

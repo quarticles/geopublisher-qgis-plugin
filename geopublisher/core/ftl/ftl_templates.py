@@ -8,7 +8,7 @@ GenerateFtlTemplates.check_layer, and what those use. Don't edit: change process
 
 import json
 import math
-import xml.etree.ElementTree as ET
+from .. import xml_safe as ET
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Optional

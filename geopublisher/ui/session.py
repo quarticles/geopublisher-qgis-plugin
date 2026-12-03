@@ -7,6 +7,7 @@ from qgis.PyQt.QtWidgets import QApplication
 
 from ..core import settings, wms
 from ..core.client import GraphClient, GraphError
+from ..core.publish_log import ignored
 
 STORES_ICONS_RETRY_S = 60        # ask again whether Graph stores icons, after it didn't answer
 
@@ -78,8 +79,8 @@ class Session(QObject):
     def _start(self, client, username, method, keep, what):
         try:
             settings.remove_orphaned_temporary_wms_authcfgs([client.server_url])   # left by a crash
-        except Exception:                 # the password manager can't be opened: not this sign-in's job
-            pass
+        except Exception as e:            # the password manager can't be opened: not this sign-in's job
+            ignored("Removing map logins left by a crash", e)
         with busy():
             info = client.sign_in()
             layers = client.layers()
@@ -240,8 +241,8 @@ class Session(QObject):
         for server, cfg_ids in by_server.items():
             try:
                 settings.remove_temporary_wms_authcfgs(server, cfg_ids)
-            except Exception:                 # QGIS is quitting: nothing more to do
-                pass
+            except Exception as e:            # QGIS is quitting: nothing more to do
+                ignored("Removing this session's map logins", e)
 
     def stores_icons(self):
         """Whether the signed-in Graph stores SVG icons for styles, asked once per sign-in; None when
