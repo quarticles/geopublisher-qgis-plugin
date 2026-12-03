@@ -19,7 +19,7 @@ from .style import error_label, set_row_visible
 
 
 ACCOUNT_HINT = "Need an account? Ask your administrator. Microsoft sign-in isn't supported."
-API_KEY_HINT = "Need an API token? Ask your administrator."
+API_ACCESS_HINT = "Need an API token? Ask your administrator."
 
 
 class SignInForm(QWidget):
@@ -112,7 +112,7 @@ class SignInForm(QWidget):
         for method, fields in self._fields.items():
             for field in fields:
                 set_row_visible(self._form, field, method == self.method.currentData())
-        self.hint.setText(API_KEY_HINT if self.using_token() else ACCOUNT_HINT)
+        self.hint.setText(API_ACCESS_HINT if self.using_token() else ACCOUNT_HINT)
         self._hide_error()
 
     def _focus(self):

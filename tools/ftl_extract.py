@@ -8,6 +8,10 @@ copied line for line from process-data, in process-data's order. A class named a
 keeps its own lines (docstring, class attributes) and only those methods, plus the methods they
 call on self.
 
+Imports in SWAP are replaced by the plugin's own module with the same interface: the plugin reads XML
+with core/xml_safe.py, never xml.etree (plugins.qgis.org blocks a version that imports it), so the
+copied code's `ET.fromstring(...)` stays as process-data wrote it.
+
     python3 tools/ftl_extract.py <ftl_templates.py> <commit> > geopublisher/core/ftl/ftl_templates.py
 
 tools/sync_process_data_ftl.sh runs it for both files; tests/test_ftl_trim.py checks the copies.
@@ -28,6 +32,7 @@ TAKE = {
     ),
     "ftl_validator.py": ("static_checks", "strict_json"),
 }
+SWAP = {"import xml.etree.ElementTree as ET": "from .. import xml_safe as ET"}
 
 
 def _bound(node):
@@ -123,7 +128,8 @@ def extract(source, wanted, origin):
             aliases = [a for a in node.names if (a.asname or a.name).split(".")[0] in used_imports]
             if aliases:
                 clone = type(node)(**{**{f: getattr(node, f) for f in node._fields}, "names": aliases})
-                out.append(ast.unparse(clone))
+                text = ast.unparse(clone)
+                out.append(SWAP.get(text, text))
     previous = None                    # index after the last line copied
     for node in body:
         if isinstance(node, (ast.Import, ast.ImportFrom)) or not (_bound(node) & kept):

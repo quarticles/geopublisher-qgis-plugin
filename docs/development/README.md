@@ -80,6 +80,7 @@ the workflow's matrix.
 | `tests/test_sld_file.py` | Opening an SLD file: encodings, size, icons beside the file, the New Style form |
 | `tests/test_form_rows.py` | Hidden form rows take no space (Publish tab, Map popup window) |
 | `tests/test_neutral_wording.py` | Messages, metadata and docs say *the server* / *the web map*, not the web app's product name; no client names anywhere; the package's name up to 1.5 only in `settings.OLD_NAME` |
+| `tests/test_xml_safe.py` | The safe XML reader: same tree, canonical text and stored hashes as `xml.etree`, XML attacks refused, no `xml.etree` in the package |
 | `tests/fake_graph.py` | `FakeGraph` and `RangeFileServer` (an S3/Azure-like file server) |
 
 When you add a server call, add its route to `FakeGraph`, following the server's real responses

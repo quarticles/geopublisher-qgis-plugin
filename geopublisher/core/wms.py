@@ -6,12 +6,12 @@ published with GeoPublisher is in the publishing workspace, so it's served as
 another workspace's layer with the same name is never taken for it.
 """
 
-import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 
 from qgis.core import QgsNetworkAccessManager
 from qgis.PyQt.QtCore import QUrl
 
+from . import xml_safe
 from .http import qgis_transport
 
 WMS_PATH = "/graph/layers/wms/"
@@ -91,7 +91,7 @@ def _tag(el):
 
 def _layers(capabilities_xml):
     """[(name, title)] of every named layer in a capabilities document."""
-    root = ET.fromstring(capabilities_xml)
+    root = xml_safe.fromstring(capabilities_xml)
     out = []
     for el in root.iter():
         if _tag(el) != "Layer":
@@ -119,7 +119,7 @@ def layer_crs(capabilities_xml, name):
                 return found
         return None
 
-    for el in ET.fromstring(capabilities_xml).iter():
+    for el in xml_safe.fromstring(capabilities_xml).iter():
         if _tag(el) == "Capability":
             for child in el:
                 found = find(child, ())
@@ -144,7 +144,7 @@ def read_titles(server, workspace, authcfg="", transport=qgis_transport, headers
         return WmsLookup(problem="service", detail=resp.network_error or resp.message())
     try:
         layers = _layers(resp.body)
-    except ET.ParseError:
+    except xml_safe.ParseError:
         return WmsLookup(problem="service", detail="The map service didn't answer with a WMS capabilities document.")
     titles = {}
     for listed, title in layers:
@@ -169,7 +169,7 @@ def find_layer(server, authcfg, name, workspace, transport=qgis_transport, heade
         return WmsLookup(problem="service", detail=resp.network_error or resp.message())
     try:
         names = layer_names(resp.body)
-    except ET.ParseError:
+    except xml_safe.ParseError:
         return WmsLookup(problem="service", detail="The map service didn't answer with a WMS capabilities document.")
     found = match(names, name, workspace)
     if not found:

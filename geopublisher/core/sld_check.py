@@ -10,7 +10,8 @@ can't draw the layer or its legend. Two causes come from QGIS styles:
 """
 
 import re
-import xml.etree.ElementTree as ET
+
+from . import xml_safe
 
 NOT_SLD = "Only SLD (XML) styles are supported — paste an SLD document."
 
@@ -153,8 +154,8 @@ def check(body):
     if not text.startswith("<"):
         return [NOT_SLD], []
     try:
-        root = ET.fromstring(text)
-    except ET.ParseError as e:
+        root = xml_safe.fromstring(text)
+    except xml_safe.ParseError as e:
         line, column = e.position
         reason = str(e).split(":")[0]
         if reason == "unbound prefix" and "xlink:" in text and "xmlns:xlink" not in text:
