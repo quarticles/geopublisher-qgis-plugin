@@ -6,6 +6,10 @@ All notable changes to GeoPublisher are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The README links to the plugin's page in the official QGIS plugin repository.
+
 ## [1.6.2] - 2026-12-03
 
 ### Changed
