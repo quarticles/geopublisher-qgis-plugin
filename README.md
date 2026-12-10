@@ -22,6 +22,9 @@ ask your organisation's administrator or write to [contact@quarticle.ch](mailto:
 
 Works with **QGIS 3.44 or later, including QGIS 4** (Qt5 and Qt6).
 
+Get it from the official QGIS plugin repository:
+[plugins.qgis.org/plugins/geopublisher](https://plugins.qgis.org/plugins/geopublisher/).
+
 ## Quick start
 
 1. Install the plugin from QGIS: **Plugins → Manage and Install Plugins…**, search for
